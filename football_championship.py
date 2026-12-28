@@ -1,11 +1,20 @@
-# Програма для обліку результатів першості з футболу (Варіант 1)
-# Автор базової версії (тімлід): Куценко Володимир
+# Програма для обліку та аналізу результатів першості з футболу (Варіант 1)
+# Учасники команди: Куценко Володимир (тімлід), Каріна (учасниця)
 #
-# TODO (завдання для удосконалення командою):
-# 1. Реалізувати show_statistics(teams) — статистика турнірної таблиці (сума, середній бал, лідер, аутсайдер, відрив).
-# 2. Реалізувати filter_by_points(teams) — фільтрація команд за заданим діапазоном балів [min, max].
-# 3. Реалізувати update_points(teams) — оновлення кількості балів наявної команди з пересортуванням таблиці.
-# 4. (Для тімліда) Виправити зауваження учасника команди за підсумками code review.
+# Виконані завдання:
+# 1. [Володимир] Базова програма Завдання 1 (Варіант 1: облік і рейтинг футбольних команд).
+# 2. [Каріна] show_statistics(teams) — статистика турнірної таблиці.
+# 3. [Каріна] filter_by_points(teams) — фільтрація команд за діапазоном балів.
+# 4. [Каріна] update_points(teams) — оновлення балів наявної команди.
+# 5. [Володимир] Виправлено delete_record() (регістр, порожній словник), сортування за українським алфавітом і відповідь у solve_variant_1().
+
+UKR_ALPHABET = "абвгґдеєжзиіїйклмнопрстуфхцчшщьюя"
+UKR_ORDER = {ch: idx for idx, ch in enumerate(UKR_ALPHABET)}
+
+
+def ukr_sort_key(name):
+    """Ключ сортування назв команд за українським алфавітом."""
+    return [UKR_ORDER.get(ch, 100 + ord(ch)) for ch in name.lower()]
 
 
 def sort_by_points_desc(teams):
@@ -53,23 +62,31 @@ def add_record(teams):
 
 
 def delete_record(teams):
-    """Видалення запису зі словника з обробкою винятків (ключ не знайдено)."""
+    """Видалення запису зі словника (без урахування регістру) з обробкою KeyError."""
+    if not teams:
+        print("Словник порожній.")
+        return
     team = input("\nВведіть назву команди для видалення: ").strip()
+    if not team:
+        print("Помилка: Назва команди не може бути порожньою.")
+        return
+    found_team = next((name for name in teams if name.lower() == team.lower()), None)
     try:
-        del teams[team]
-        print(f"Команду '{team}' успішно видалено!")
+        if found_team is None:
+            raise KeyError(team)
+        del teams[found_team]
+        print(f"Команду '{found_team}' успішно видалено!")
     except KeyError:
         print(f"Помилка: Команду з назвою '{team}' не знайдено у словнику.")
 
 
 def display_sorted(teams):
-    """Перегляд вмісту словника за відсортованими ключами."""
+    """Перегляд вмісту словника за відсортованими ключами (український алфавіт)."""
     if not teams:
         print("Словник порожній.")
         return
     print("\n--- Команди (відсортовані за назвою) ---")
-    # Використовуємо функцію sorted() для ключів словника
-    for team in sorted(teams.keys()):
+    for team in sorted(teams.keys(), key=ukr_sort_key):
         print(f"Команда: {team:<15} | Бали: {teams[team]:>3}")
 
 
@@ -135,6 +152,10 @@ def solve_variant_1(teams):
         teams[new_team] = new_points
         sort_by_points_desc(teams)
         print(f"Команду '{new_team}' успішно внесено до турнірної таблиці.")
+    elif save_choice == "ні":
+        print(f"Команду '{new_team}' не додано до словника.")
+    else:
+        print("Некоректна відповідь (очікувалось 'так' або 'ні'). Команду не додано.")
 
 
 def show_statistics(teams):
@@ -214,9 +235,9 @@ def update_points(teams):
     if new_points < 0:
         print("Помилка: Кількість балів не може бути від'ємною.")
         return
-    if new_points == teams[found_team]:  
+    if new_points == teams[found_team]:
         print(f"Помилка: Команда '{found_team}' уже має {new_points} балів (значення не змінилося).")
-        return                           
+        return
     if new_points in teams.values():
         print(
             f"Помилка: Кількість балів ({new_points}) уже належить іншій команді "
