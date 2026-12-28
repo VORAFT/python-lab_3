@@ -214,6 +214,9 @@ def update_points(teams):
     if new_points < 0:
         print("Помилка: Кількість балів не може бути від'ємною.")
         return
+    if new_points == teams[found_team]:  
+        print(f"Помилка: Команда '{found_team}' уже має {new_points} балів (значення не змінилося).")
+        return                           
     if new_points in teams.values():
         print(
             f"Помилка: Кількість балів ({new_points}) уже належить іншій команді "
